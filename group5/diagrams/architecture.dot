@@ -1,0 +1,30 @@
+digraph ARCH {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.4, ranksep=0.45, bgcolor="white", dpi=200, compound=true];
+  node  [shape=box, style="rounded,filled", fillcolor="#eef4fc", color="#257de0", fontname="Helvetica", fontsize=10.5];
+  edge  [color="#555555", fontname="Helvetica", fontsize=9, arrowsize=0.7];
+
+  subgraph cluster_in { label="Inputs"; style="rounded,dashed"; color="#999999"; fontsize=11;
+    trace [label="PlanetLab CPU traces\n(5 days, 300 s samples)"];
+    conf  [label="ConstantsExamples\nhost / VM / container types"];
+  }
+  subgraph cluster_user { label="User side"; style="rounded,dashed"; color="#999999"; fontsize=11;
+    broker [label="ContainerDatacenterBroker\n(overbooking factor 80 %:\ncontainer MIPS = P80 of trace)"];
+    cl [label="Cloudlets\n(1 per container)"];
+  }
+  subgraph cluster_dc { label="PowerContainerDatacenterCM (1 datacenter)"; style="rounded"; color="#257de0"; fontsize=11;
+    vmpol [label="VM allocation policy\nMSThreshold-Under 0.80 / 0.70\n+ VmMaxC, MaxUsage, FirstFit"];
+    cpol  [label="Container allocation policy\nInstrumentedContainerAllocationPolicy", fillcolor="#dbe8fa"];
+    lb    [label="SelectionPolicyLoadBalanced\n(our algorithm)", fillcolor="#257de0", fontcolor="white"];
+    hosts [label="20 PowerHosts\n(4 / 8 / 16 PEs, 64-256 GB)"];
+    vms   [label="25 PowerContainerVms\n(1 / 2 / 4 / 8 PEs, 1-8 GB)"];
+    cont  [label="N PowerContainers\n(N = 50 ... 250)"];
+  }
+  sampler [label="UtilizationSampler\n(snapshot at t = 50 s,\nsample every 300 s)", fillcolor="#dcf5ee", color="#00b894"];
+  out [label="summary.csv, time series\n-> analyze.py -> charts", fillcolor="#dcf5ee", color="#00b894"];
+
+  trace -> cl; conf -> vms; conf -> hosts; conf -> cont;
+  cl -> broker; broker -> vmpol [label="submit VMs"]; broker -> cpol [label="submit containers"];
+  vmpol -> hosts [label="place VMs"]; cpol -> lb [label="select VM"]; lb -> vms [label="score candidates"];
+  hosts -> vms [dir=back, label="run on"]; vms -> cont [dir=back, label="run on"];
+  cont -> sampler [style=dashed]; vms -> sampler [style=dashed]; sampler -> out;
+}

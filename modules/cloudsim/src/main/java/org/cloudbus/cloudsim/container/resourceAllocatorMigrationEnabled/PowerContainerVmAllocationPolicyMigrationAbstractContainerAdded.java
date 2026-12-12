@@ -196,7 +196,8 @@ public abstract class PowerContainerVmAllocationPolicyMigrationAbstractContainer
                 Log.printlnConcat("Container #", container.getId(), " allocated to host #", (allocationMap.host()).getId(), "The VM ID is #", vm.getId());
                 migrationMap.add(new GuestMapping(vm, allocationMap.host(), (Container)container));
             } else {
-                migrationMap.add(new GuestMapping(null, null, null, 0, false, true));
+                // Group 5 bug fix: keep the container so it can be re-placed on a new VM (was null -> NullPointerException)
+                migrationMap.add(new GuestMapping(null, null, (Container) container, 0, false, true));
             }
         }
         containersToMigrate.clear();

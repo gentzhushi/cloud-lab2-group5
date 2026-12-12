@@ -166,14 +166,13 @@ public class ContainerDatacenterBroker extends DatacenterBroker {
         int datacenterId = map.datacenterId();
         GuestEntity containerVm = (ContainerVm) map.vm();
         int vmId = containerVm.getId();
-        GuestEntity guest = VmList.getById(getGuestsCreatedList(), vmId);
-
+        // Group 5 bug fix: the VM is new, so it is not in the created list yet (the old lookup returned null)
         getGuestList().add(containerVm);
         getVmsToDatacentersMap().put(vmId, datacenterId);
         getGuestsCreatedList().add(containerVm);
-        Log.printlnConcat(CloudSim.clock(), ": ", getName(), ": ", guest.getClassName(), " #", vmId,
+        Log.printlnConcat(CloudSim.clock(), ": ", getName(), ": ", containerVm.getClassName(), " #", vmId,
                     " has been created in Datacenter #", datacenterId, ", Host #",
-                    guest.getHost().getId());
+                    containerVm.getHost().getId());
     }
 
     /**

@@ -281,6 +281,12 @@ public abstract class RunnerAbs {
             case "Random":
                 selectionPolicy = new SelectionPolicyRandomSelection<>();
                 break;
+            case "LoadBalanced": // Group 5: Load-Balanced Container Placement Algorithm
+                selectionPolicy = new SelectionPolicyLoadBalanced<>();
+                break;
+            case "LoadBalancedCpuOnly": // ablation: same algorithm, CPU term only (no memory / host / balance terms)
+                selectionPolicy = new SelectionPolicyLoadBalanced<>(1.0, 0.0, 0.0, 0.0, SelectionPolicyLoadBalanced.DEFAULT_CAP);
+                break;
             default:
                 selectionPolicy = null;
                 System.out.println("The container placement policy is not defined");

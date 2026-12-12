@@ -46,8 +46,12 @@ public class ContainerInitialPlacementTest {
             String containerSelectionPolicy = "MaxUsage";
             /**
              * The allocation policy used for allocating containers to VMs.
+             * Group 5 (Lab 2): "LoadBalanced" is our Load-Balanced Container Placement Algorithm
+             * (see SelectionPolicyLoadBalanced). The example originally used "MostFull".
+             * The second program argument can select another policy:
+             * FirstFit, MostFull, LeastFull, Random, LoadBalanced, LoadBalancedCpuOnly.
              */
-            String containerAllocationPolicy = "MostFull";
+            String containerAllocationPolicy = args.length >= 2 ? args[1] : "LoadBalanced";
             /**
              * The host selection policy determines which hosts should be selected as the migration destination.
              */
